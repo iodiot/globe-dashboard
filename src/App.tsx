@@ -1,14 +1,12 @@
+import { Header } from './components/Header';
+import { useStore } from './state/store';
+
 export default function App() {
+  const count = useStore((s) => s.dataset?.quakes.length);
   return (
     <div className="app">
-      <header className="header">
-        <div className="brand">
-          <div>
-            <h1>Globe Dashboard</h1>
-            <p>Earthquakes around the world, live from USGS</p>
-          </div>
-        </div>
-      </header>
+      <Header />
+      <main className="main">{count != null && <p>{count} earthquakes loaded</p>}</main>
     </div>
   );
 }
