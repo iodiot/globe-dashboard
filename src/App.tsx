@@ -1,12 +1,24 @@
+import { lazy, Suspense } from 'react';
 import { Header } from './components/Header';
-import { useStore } from './state/store';
+
+// three.js is big, load it separately so the rest of the page shows up first
+const Globe = lazy(() => import('./globe/Globe'));
 
 export default function App() {
-  const count = useStore((s) => s.dataset?.quakes.length);
   return (
     <div className="app">
       <Header />
-      <main className="main">{count != null && <p>{count} earthquakes loaded</p>}</main>
+      <main className="main">
+        <div className="globe-wrap">
+          <Suspense fallback={<div className="globe-loading">Loading globe…</div>}>
+            <Globe />
+          </Suspense>
+        </div>
+      </main>
+      <footer className="footer">
+        Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS</a> · Earth imagery: NASA Blue
+        Marble · <a href="https://github.com/iodiot/globe-dashboard">Source</a>
+      </footer>
     </div>
   );
 }
