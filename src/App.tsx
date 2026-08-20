@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Header } from './components/Header';
+import { Legend } from './components/Legend';
 
 // three.js is big, load it separately so the rest of the page shows up first
 const Globe = lazy(() => import('./globe/Globe'));
@@ -13,6 +14,7 @@ export default function App() {
           <Suspense fallback={<div className="globe-loading">Loading globe…</div>}>
             <Globe />
           </Suspense>
+          <Legend />
         </div>
       </main>
       <footer className="footer">

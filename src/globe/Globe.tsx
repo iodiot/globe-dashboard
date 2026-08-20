@@ -5,6 +5,7 @@ import { Vector3, type DirectionalLight } from 'three';
 import { CameraRig } from './CameraRig';
 import { Atmosphere, Earth } from './Earth';
 import { latLonToVec3 } from './geo';
+import { Markers } from './Markers';
 
 // Start over the Pacific, further away on portrait screens so the whole globe fits.
 const START = latLonToVec3(22, 165, window.innerWidth < window.innerHeight ? 5.2 : 3.8).toArray();
@@ -23,6 +24,7 @@ export default function Globe() {
         <Earth />
       </Suspense>
       <Atmosphere />
+      <Markers />
       <CameraRig />
     </Canvas>
   );
