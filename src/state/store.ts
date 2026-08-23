@@ -1,15 +1,25 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
-import type { Dataset } from '../data/types';
+import { filterQuakes, MIN_MAG } from '../data/quakes';
+import type { Dataset, Quake, SortKey, TimeRange } from '../data/types';
 import { loadDay, loadMonth, mergeQuakes } from '../data/usgs';
 
 export interface State {
   dataset: Dataset | null;
   error: string | null;
+  range: TimeRange;
+  minMag: number;
+  query: string;
+  sort: SortKey;
 }
 
 export const useStore = create<State>(() => ({
   dataset: null,
   error: null,
+  range: '7d',
+  minMag: MIN_MAG,
+  query: '',
+  sort: 'time',
 }));
 
 const REFRESH_MS = 5 * 60_000;
@@ -36,4 +46,21 @@ export async function loadQuakes() {
       // keep what we have, try again next time
     }
   }, REFRESH_MS);
+}
+
+// "Now" for the loaded data
+export function useNow() {
+  return useStore((s) => s.dataset?.generated ?? 0);
+}
+
+// Events that pass the filters, for the whole time range
+export function useFiltered(): Quake[] {
+  const dataset = useStore((s) => s.dataset);
+  const range = useStore((s) => s.range);
+  const minMag = useStore((s) => s.minMag);
+  const query = useStore((s) => s.query);
+  return useMemo(
+    () => (dataset ? filterQuakes(dataset.quakes, { range, minMag, query }, dataset.generated) : []),
+    [dataset, range, minMag, query],
+  );
 }

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Color, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { magColor, magRadius } from '../data/quakes';
-import { useStore } from '../state/store';
+import { useFiltered, useStore } from '../state/store';
 import { latLonToVec3 } from './geo';
 
 const matrix = new Matrix4();
@@ -12,26 +12,33 @@ const color = new Color();
 
 // All events in one draw call: an instanced sphere per event, sized and coloured by magnitude.
 export function Markers() {
-  const quakes = useStore((s) => s.dataset?.quakes);
+  const quakes = useFiltered();
+  const capacity = useStore((s) => s.dataset?.quakes.length ?? 0);
   const mesh = useRef<InstancedMesh>(null);
 
   useLayoutEffect(() => {
     const m = mesh.current;
-    if (!m || !quakes) return;
+    if (!m) return;
     quakes.forEach((q, i) => {
       latLonToVec3(q.lat, q.lon, 1.002, position);
       scale.setScalar(magRadius(q.mag));
       m.setMatrixAt(i, matrix.compose(position, rotation, scale));
       m.setColorAt(i, color.set(magColor(q.mag)));
     });
+    m.count = quakes.length;
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
     m.computeBoundingSphere();
-  }, [quakes]);
+  }, [quakes, capacity]);
 
-  if (!quakes) return null;
+  if (!capacity) return null;
   return (
-    <instancedMesh key={quakes.length} ref={mesh} args={[undefined, undefined, quakes.length]}>
+    <instancedMesh
+      // Recreate the mesh when a refresh brings more events than it has room for.
+      key={capacity}
+      ref={mesh}
+      args={[undefined, undefined, capacity]}
+    >
       <sphereGeometry args={[1, 10, 8]} />
       <meshBasicMaterial toneMapped={false} />
     </instancedMesh>
