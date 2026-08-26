@@ -2,6 +2,7 @@ import { Stars } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Suspense, useRef } from 'react';
 import { Vector3, type DirectionalLight } from 'three';
+import { useStore } from '../state/store';
 import { CameraRig } from './CameraRig';
 import { Atmosphere, Earth } from './Earth';
 import { latLonToVec3 } from './geo';
@@ -16,6 +17,7 @@ export default function Globe() {
       className="globe-canvas"
       camera={{ position: START, fov: 38, near: 0.01, far: 200 }}
       dpr={[1, 2]}
+      onPointerMissed={() => useStore.setState({ hover: null })}
     >
       <ambientLight intensity={1.5} />
       <SunLight />

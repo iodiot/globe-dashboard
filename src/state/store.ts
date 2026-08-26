@@ -11,6 +11,8 @@ export interface State {
   minMag: number;
   query: string;
   sort: SortKey;
+  selectedId: string | null;
+  hover: { id: string; x: number; y: number } | null;
 }
 
 export const useStore = create<State>(() => ({
@@ -20,6 +22,8 @@ export const useStore = create<State>(() => ({
   minMag: MIN_MAG,
   query: '',
   sort: 'time',
+  selectedId: null,
+  hover: null,
 }));
 
 const REFRESH_MS = 5 * 60_000;
@@ -51,6 +55,11 @@ export async function loadQuakes() {
 // "Now" for the loaded data
 export function useNow() {
   return useStore((s) => s.dataset?.generated ?? 0);
+}
+
+export function useQuake(id: string | null | undefined): Quake | null {
+  const dataset = useStore((s) => s.dataset);
+  return useMemo(() => dataset?.quakes.find((q) => q.id === id) ?? null, [dataset, id]);
 }
 
 // Events that pass the filters, for the whole time range

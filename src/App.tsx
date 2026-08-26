@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react';
+import { DetailCard } from './components/DetailCard';
 import { Filters } from './components/Filters';
 import { Header } from './components/Header';
 import { Legend } from './components/Legend';
 import { QuakeList } from './components/QuakeList';
+import { Tooltip } from './components/Tooltip';
 
 // three.js is big, load it separately so the rest of the page shows up first
 const Globe = lazy(() => import('./globe/Globe'));
@@ -21,8 +23,10 @@ export default function App() {
             <Globe />
           </Suspense>
           <Legend />
+          <DetailCard />
         </div>
       </main>
+      <Tooltip />
       <footer className="footer">
         Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS</a> · Earth imagery: NASA Blue
         Marble · <a href="https://github.com/iodiot/globe-dashboard">Source</a>

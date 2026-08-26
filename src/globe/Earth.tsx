@@ -1,5 +1,6 @@
 import { useTexture } from '@react-three/drei';
 import { AdditiveBlending, BackSide, Color, SRGBColorSpace } from 'three';
+import { useStore } from '../state/store';
 
 const base = import.meta.env.BASE_URL;
 const specular = new Color('#1f3046');
@@ -14,7 +15,13 @@ export function Earth() {
   );
 
   return (
-    <mesh>
+    <mesh
+      // The globe catches the pointer, so markers on the far side can't be hovered.
+      onPointerMove={(e) => {
+        e.stopPropagation();
+        if (useStore.getState().hover) useStore.setState({ hover: null });
+      }}
+    >
       <sphereGeometry args={[1, 128, 96]} />
       <meshPhongMaterial map={map} bumpMap={bump} bumpScale={4} specularMap={water} specular={specular} shininess={35} />
     </mesh>
