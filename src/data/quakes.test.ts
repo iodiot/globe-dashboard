@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterQuakes, HOUR, magColor, sortQuakes } from './quakes';
+import { filterQuakes, HOUR, magColor, magHistogram, sortQuakes, summarize } from './quakes';
 import type { Quake } from './types';
 
 const NOW = 1_800_000_000_000;
@@ -34,6 +34,29 @@ describe('sortQuakes', () => {
   it('sorts by magnitude or time', () => {
     expect(ids(sortQuakes(data, 'mag'))).toEqual(['5', '2', '3', '1', '4']);
     expect(ids(sortQuakes([...data].reverse(), 'time'))).toEqual(['1', '2', '3', '4', '5']);
+  });
+});
+
+describe('summarize', () => {
+  it('counts, finds the strongest and averages', () => {
+    const s = summarize(data);
+    expect(s.count).toBe(5);
+    expect(s.strongest?.id).toBe('5');
+    expect(s.average).toBeCloseTo(4.42);
+    expect(s.tsunami).toBe(1);
+  });
+
+  it('works on an empty list', () => {
+    expect(summarize([])).toEqual({ count: 0, strongest: null, average: 0, tsunami: 0 });
+  });
+});
+
+describe('histograms', () => {
+  it('bins magnitudes by 0.5', () => {
+    const bins = magHistogram([...data, quake('6', 1, 7.9, 'Big one')]);
+    expect(bins[0]).toEqual({ from: 2.5, count: 1 });
+    expect(bins.find((b) => b.from === 6.5)?.count).toBe(1);
+    expect(bins[bins.length - 1]).toEqual({ from: 7, count: 1 });
   });
 });
 

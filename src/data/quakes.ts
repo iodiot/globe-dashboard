@@ -29,6 +29,28 @@ export function sortQuakes(quakes: Quake[], key: SortKey): Quake[] {
   return [...quakes].sort((a, b) => b.time - a.time);
 }
 
+export function summarize(quakes: Quake[]) {
+  let strongest: Quake | null = null;
+  let sum = 0;
+  let tsunami = 0;
+  for (const q of quakes) {
+    if (!strongest || q.mag > strongest.mag) strongest = q;
+    sum += q.mag;
+    if (q.tsunami) tsunami++;
+  }
+  return { count: quakes.length, strongest, average: quakes.length ? sum / quakes.length : 0, tsunami };
+}
+
+// Bins of half a magnitude from 2.5 up, the last one is "7+".
+export function magHistogram(quakes: Quake[]) {
+  const bins = [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7].map((from) => ({ from, count: 0 }));
+  for (const q of quakes) {
+    const i = Math.floor((q.mag - MIN_MAG) * 2 + 1e-9);
+    bins[Math.max(0, Math.min(bins.length - 1, i))].count++;
+  }
+  return bins;
+}
+
 export function magColor(mag: number): string {
   if (mag >= 7) return '#ff2bd6';
   if (mag >= 6) return '#ff2d55';

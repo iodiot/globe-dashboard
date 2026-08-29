@@ -3,7 +3,9 @@ import { DetailCard } from './components/DetailCard';
 import { Filters } from './components/Filters';
 import { Header } from './components/Header';
 import { Legend } from './components/Legend';
+import { MagnitudeChart } from './components/MagnitudeChart';
 import { QuakeList } from './components/QuakeList';
+import { Stats } from './components/Stats';
 import { Tooltip } from './components/Tooltip';
 
 // three.js is big, load it separately so the rest of the page shows up first
@@ -18,12 +20,16 @@ export default function App() {
         <QuakeList />
       </aside>
       <main className="main">
+        <Stats />
         <div className="globe-wrap">
           <Suspense fallback={<div className="globe-loading">Loading globe…</div>}>
             <Globe />
           </Suspense>
           <Legend />
           <DetailCard />
+        </div>
+        <div className="charts">
+          <MagnitudeChart />
         </div>
       </main>
       <Tooltip />
