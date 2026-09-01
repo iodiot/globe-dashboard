@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { magColor, sortQuakes } from '../data/quakes';
 import { fmtAgo, fmtDepth, fmtNum } from '../format';
-import { useNow, useStore, useFiltered } from '../state/store';
+import { useNow, useStore, useVisible } from '../state/store';
 
 // A month of data is a couple of thousand events, no need to put them all in the DOM.
 const LIMIT = 300;
 
 export function QuakeList() {
-  const visible = useFiltered();
+  const visible = useVisible();
   const sort = useStore((s) => s.sort);
   const selectedId = useStore((s) => s.selectedId);
   const loaded = useStore((s) => s.dataset != null);

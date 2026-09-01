@@ -6,6 +6,7 @@ import { Legend } from './components/Legend';
 import { MagnitudeChart } from './components/MagnitudeChart';
 import { QuakeList } from './components/QuakeList';
 import { Stats } from './components/Stats';
+import { Timeline } from './components/Timeline';
 import { Tooltip } from './components/Tooltip';
 
 // three.js is big, load it separately so the rest of the page shows up first
@@ -29,6 +30,7 @@ export default function App() {
           <DetailCard />
         </div>
         <div className="charts">
+          <Timeline />
           <MagnitudeChart />
         </div>
       </main>

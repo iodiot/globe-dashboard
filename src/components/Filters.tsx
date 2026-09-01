@@ -22,7 +22,7 @@ export function Filters() {
             key={r}
             className={r === range ? 'on' : ''}
             title={RANGES[r].label}
-            onClick={() => useStore.setState({ range: r })}
+            onClick={() => useStore.setState({ range: r, cursor: null, playing: false })}
           >
             {r}
           </button>

@@ -7,6 +7,7 @@ import { CameraRig } from './CameraRig';
 import { Atmosphere, Earth } from './Earth';
 import { latLonToVec3 } from './geo';
 import { Markers } from './Markers';
+import { Pulses } from './Pulses';
 
 // Start over the Pacific, further away on portrait screens so the whole globe fits.
 const START = latLonToVec3(22, 165, window.innerWidth < window.innerHeight ? 5.2 : 3.8).toArray();
@@ -27,6 +28,7 @@ export default function Globe() {
       </Suspense>
       <Atmosphere />
       <Markers />
+      <Pulses />
       <CameraRig />
     </Canvas>
   );

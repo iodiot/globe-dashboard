@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { magColor, magHistogram } from '../data/quakes';
-import { useStore, useFiltered } from '../state/store';
+import { useStore, useVisible } from '../state/store';
 
 export function MagnitudeChart() {
-  const visible = useFiltered();
+  const visible = useVisible();
   const minMag = useStore((s) => s.minMag);
   const bins = useMemo(() => magHistogram(visible), [visible]);
   const max = Math.max(1, ...bins.map((b) => b.count));

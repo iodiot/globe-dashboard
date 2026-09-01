@@ -13,6 +13,8 @@ export interface State {
   sort: SortKey;
   selectedId: string | null;
   hover: { id: string; x: number; y: number } | null;
+  cursor: number | null; // timeline position, null means "now"
+  playing: boolean;
 }
 
 export const useStore = create<State>(() => ({
@@ -24,6 +26,8 @@ export const useStore = create<State>(() => ({
   sort: 'time',
   selectedId: null,
   hover: null,
+  cursor: null,
+  playing: false,
 }));
 
 const REFRESH_MS = 5 * 60_000;
@@ -72,4 +76,11 @@ export function useFiltered(): Quake[] {
     () => (dataset ? filterQuakes(dataset.quakes, { range, minMag, query }, dataset.generated) : []),
     [dataset, range, minMag, query],
   );
+}
+
+// Same, but only up to the timeline position
+export function useVisible(): Quake[] {
+  const filtered = useFiltered();
+  const cursor = useStore((s) => s.cursor);
+  return useMemo(() => (cursor == null ? filtered : filtered.filter((q) => q.time <= cursor)), [filtered, cursor]);
 }

@@ -41,6 +41,19 @@ export function summarize(quakes: Quake[]) {
   return { count: quakes.length, strongest, average: quakes.length ? sum / quakes.length : 0, tsunami };
 }
 
+// Counts per time bucket between start and end. Empty buckets are kept so the chart has no gaps.
+export function timeHistogram(quakes: Quake[], start: number, end: number, size: number) {
+  const n = Math.ceil((end - start) / size);
+  const buckets = Array.from({ length: n }, (_, i) => ({ start: start + i * size, count: 0, maxMag: 0 }));
+  for (const q of quakes) {
+    if (q.time < start || q.time > end) continue;
+    const b = buckets[Math.min(n - 1, Math.floor((q.time - start) / size))];
+    b.count++;
+    b.maxMag = Math.max(b.maxMag, q.mag);
+  }
+  return buckets;
+}
+
 // Bins of half a magnitude from 2.5 up, the last one is "7+".
 export function magHistogram(quakes: Quake[]) {
   const bins = [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7].map((from) => ({ from, count: 0 }));

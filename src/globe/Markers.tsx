@@ -2,7 +2,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { useLayoutEffect, useRef } from 'react';
 import { Color, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { magColor, magRadius } from '../data/quakes';
-import { useStore, useFiltered } from '../state/store';
+import { useStore, useVisible } from '../state/store';
 import { latLonToVec3 } from './geo';
 
 const matrix = new Matrix4();
@@ -13,7 +13,7 @@ const color = new Color();
 
 // All events in one draw call: an instanced sphere per event, sized and coloured by magnitude.
 export function Markers() {
-  const quakes = useFiltered();
+  const quakes = useVisible();
   const capacity = useStore((s) => s.dataset?.quakes.length ?? 0);
   const selectedId = useStore((s) => s.selectedId);
   const hoverId = useStore((s) => s.hover?.id);

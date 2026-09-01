@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { magColor, RANGES, summarize } from '../data/quakes';
 import { fmtNum } from '../format';
-import { useStore, useFiltered } from '../state/store';
+import { useStore, useVisible } from '../state/store';
 
 export function Stats() {
-  const visible = useFiltered();
+  const visible = useVisible();
   const range = useStore((s) => s.range);
   const { count, strongest, average, tsunami } = useMemo(() => summarize(visible), [visible]);
 
