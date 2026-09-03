@@ -1,34 +1,34 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { filterQuakes, MIN_MAG } from '../data/quakes';
-import type { Dataset, Quake, SortKey, TimeRange } from '../data/types';
+import { filterQuakes } from '../data/quakes';
+import type { Dataset, Quake, SortKey } from '../data/types';
 import { loadDay, loadMonth, mergeQuakes } from '../data/usgs';
+import { readUrl, writeUrl, type UrlState } from './url';
 
-export interface State {
+export interface State extends UrlState {
   dataset: Dataset | null;
   error: string | null;
-  range: TimeRange;
-  minMag: number;
-  query: string;
   sort: SortKey;
-  selectedId: string | null;
   hover: { id: string; x: number; y: number } | null;
   cursor: number | null; // timeline position, null means "now"
   playing: boolean;
 }
 
 export const useStore = create<State>(() => ({
+  ...readUrl(location.search),
   dataset: null,
   error: null,
-  range: '7d',
-  minMag: MIN_MAG,
-  query: '',
   sort: 'time',
-  selectedId: null,
   hover: null,
   cursor: null,
   playing: false,
 }));
+
+// Keep the address bar in sync, so any view can be shared by copying the link.
+useStore.subscribe((state) => {
+  const search = writeUrl(state);
+  if (search !== location.search) history.replaceState(null, '', location.pathname + search);
+});
 
 const REFRESH_MS = 5 * 60_000;
 
